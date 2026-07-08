@@ -296,8 +296,8 @@ reporter: [
 | 2 | README з відповідями (вписати прямо в цей файл): вибір репортерів, аналіз падіння, порівняння з агентом, опис фіксу | 1, 2, 3 |
 | 3 | [Скриншот терміналу з результатом прогону тестів](practical-task/test-result-in-terminal-task1.png) | 1 |
 | 4 | Скриншоти [HTML-репорту](practical-task/test-result-html-task1.png) та [Trace Viewer](test-result-trace-viewer-task1.png) впалого тесту | 1 |
-| 5 | Скриншот успішного прогону (всі тести green) | 3 |
-| 6 | Скриншот терміналу з виводом власного репортера | 4 |
+| 5 | [Скриншот успішного прогону](practical-task/test-result-in-terminal-task3.png) | 3 |
+| 6 | [Скриншот терміналу з виводом власного репортера](test-result-custom-reporter-task4.png) | 4 |
 | 7 | Файл `test-results/results.xml` | 1 |
 
 ---
