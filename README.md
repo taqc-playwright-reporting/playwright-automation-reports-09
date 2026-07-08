@@ -93,13 +93,34 @@ npx playwright show-trace test-results/<describe-name>-<test-name>-chromium/trac
 
 **Вибір репортерів (3–4 речення):**
 
-> _Вписати тут..._
+- **List** - типовий репортер, для виводу інформації в терміналі. Містить деталі помилок для зафейлених тестів.
+- **HTML** - найінформативніший репорт, який доступний за замовченням. Ідеально підходить для ознайомлення команди з результатами тестування.
+- **JUNIT** - репорт в XML або JSON форматах, які найкраще підходять для CI-систем.
 
-**Аналіз впалого тесту:**
+**Аналіз впалого тесту:**<br>
+'7. should display login button'
 
 - **Що** впало:
-- **Як** впало:
-- **Чому** (root cause):
+```
+Error: expect(locator).toBeVisible() failed
+Locator: getByRole('link', { name: 'sing in button' })
+```
+- **Як** впало:<br>
+Елемент із вказаним локатором не був знайдений
+- **Чому** (root cause):<br>
+Неправильно вказаний локатор. В інспекторі браузера можна знайти 2 потрібні елементи:
+1. Елемент з тегом `img`, який має атрибут `alt="sing in button"` - текст ідентичний до `name:` локатора;
+2. Елемент з тегом `link`, може бути знайдений за наступних умов:
+- треба змінити `name: /sign in/i` 
+- треба щоб при запуску тестів, браузер відкривався на весь екран. Наразі, вікно браузера має розмір 1280x720px, що визначено в playwright.config.ts `use: {...devices["Desktop Chrome"]}` і через це Playwright не знаходить текст.
+Робочий тест з елементом `link` виглядає наступним чином *(параметр розміру екрану треба перенести в playwright.config.ts)*:
+```
+    test('7. should display login button', async ({ page }) => {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+
+      await expect(page.getByRole('link', { name: 'sing in button' })).toBeVisible();
+    });
+```
 
 ---
 
@@ -140,15 +161,28 @@ Limit the answer to the three parts above and nothing else.
 
 **Відповідь агента:**
 
-> _Вставити текст або посилання на скриншот..._
+Codex version: GPT-5-based Codex.
+
+1. WHAT failed — Seven assertions failed:
+- `getByAltText(/greencity-logo/i).first()` was not found.
+- `getByRole('link', { name: 'sing in button' })` was not found.
+- `getByPlaceholder(/search/i)` was not found.
+- `getByRole('heading', { name: /A new way to grow habits/i })` was not found.
+- `emailInput.toHaveValue('test@example.com')` received `test123@example.com`.
+- `footer.locator('ul').first().getByRole('link').toHaveText([...])` expected 5 links but received 6.
+- `footer.getByRole('link', { name: /leenkedin/i })` was not found.
+
+2. HOW it failed — Each test navigated to `/#/greenCity`; the page loaded with header, main content, newsletter form, and footer visible. At failure time the actual page state showed: logo accessible name `Image green city logo`; login control as `img "sing in button"` rather than a link; search exposed as `search "site search"` without a search placeholder input; hero heading text `A new way to cultivate useful habits`; newsletter input value `test123@example.com` after fill; footer navigation links `Eco news`, `Events`, `Places`, `About Us`, `My Space`, `UBS Courier`; and social link `LinkedIn link`.
+
+3. WHY it failed — The failures are caused by mismatches between the test expectations and the actual DOM/accessibility snapshot: expected names, roles, text, counts, and input value do not match what the loaded GreenCity page exposes.
 
 **Порівняння з власним аналізом (3–5 речень):**
 
-> _Вписати тут..._
-
+Я розраховував знайти **link** і з'ясувати чому саме цей елемент не відображується, а агент просто змінив тег на **img**, що не дає відповіді, що не так із посиланням. Вважаю, що це може бути неочевидним рішенням, якщо просто апрувнути зміни агента.
+ 
 **Оцінка дотримання обмежень:**
 
-> _Вписати тут..._
+Дотримався.
 
 ---
 
@@ -166,11 +200,15 @@ Limit the answer to the three parts above and nothing else.
 
 **Що було не так і як виправлено:**
 
-> _Вписати diff або опис по кожному тесту..._
-
-**Чи збіглось з початковою гіпотезою:**
-
-> _Вписати тут..._
+| Тест | Помилка| Виправлено | Відповідає гіпотезі |
+|:-----|:-----|:-----|:-----|
+| 3. should display correct logo |`/greencity-logo/i`| `/green city logo/i` |  Так  |
+| 7. should display login button |`await expect(page.getByRole('link', { name: 'sing in button' })).toBeVisible();`| `await expect(page.getByRole('img', { name: 'sing in button' })).toBeVisible();` |  Ні, пояснення в Завданні 2 |
+| 10. should home page has search input |`expect(page.getByPlaceholder(/search/i)).toBeVisible();`| Додав клік по елементу `page.getByRole('search', { name: 'site search' });`, після чого з'являється поле вводу з плейсхолдером |  Так  |
+| 1. should display home page text |`/A new way to grow habits/i`| `/A new way to cultivate useful habits/i` |  Так  |
+| 4. Newsletter subscription form accepts email input and Subscribe button is clickable |`expect(emailInput).toHaveValue('test@example.com');`| `expect(emailInput).toHaveValue('test123@example.com');` |  Так  |
+| 1. Footer navigation links are visible |'Places' пропущено в `expect(footer.locator('ul').first().getByRole('link')).toHaveText`| додав 'Places' |  Так  |
+| 2. Footer "Follow us" social links are visible |`/leenkedin/i`| `/linkedin/i` |  Так  |
 
 ---
 
@@ -256,10 +294,10 @@ reporter: [
 |---|---|---|
 | 1 | Репозиторій: конфіг, тести, власний репортер | Усі |
 | 2 | README з відповідями (вписати прямо в цей файл): вибір репортерів, аналіз падіння, порівняння з агентом, опис фіксу | 1, 2, 3 |
-| 3 | Скриншот терміналу з результатом прогону тестів | 1 |
-| 4 | Скриншоти HTML-репорту та Trace Viewer впалого тесту | 1 |
-| 5 | Скриншот успішного прогону (всі тести green) | 3 |
-| 6 | Скриншот терміналу з виводом власного репортера | 4 |
+| 3 | [Скриншот терміналу з результатом прогону тестів](practical-task/test-result-in-terminal-task1.png) | 1 |
+| 4 | Скриншоти [HTML-репорту](practical-task/test-result-html-task1.png) та [Trace Viewer](test-result-trace-viewer-task1.png) впалого тесту | 1 |
+| 5 | [Скриншот успішного прогону](practical-task/test-result-in-terminal-task3.png) | 3 |
+| 6 | [Скриншот терміналу з виводом власного репортера](test-result-custom-reporter-task4.png) | 4 |
 | 7 | Файл `test-results/results.xml` | 1 |
 
 ---
