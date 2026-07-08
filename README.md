@@ -200,11 +200,15 @@ Codex version: GPT-5-based Codex.
 
 **Що було не так і як виправлено:**
 
-> _Вписати diff або опис по кожному тесту..._
-
-**Чи збіглось з початковою гіпотезою:**
-
-> _Вписати тут..._
+| Тест | Помилка| Виправлено | Відповідає гіпотезі |
+|:-----|:-----|:-----|:-----|
+| 3. should display correct logo |`/greencity-logo/i`| `/green city logo/i` |  Так  |
+| 7. should display login button |`await expect(page.getByRole('link', { name: 'sing in button' })).toBeVisible();`| `await expect(page.getByRole('img', { name: 'sing in button' })).toBeVisible();` |  Ні, пояснення в Завданні 2 |
+| 10. should home page has search input |`expect(page.getByPlaceholder(/search/i)).toBeVisible();`| Додав клік по елементу `page.getByRole('search', { name: 'site search' });`, після чого з'являється поле вводу з плейсхолдером |  Так  |
+| 1. should display home page text |`/A new way to grow habits/i`| `/A new way to cultivate useful habits/i` |  Так  |
+| 4. Newsletter subscription form accepts email input and Subscribe button is clickable |`expect(emailInput).toHaveValue('test@example.com');`| `expect(emailInput).toHaveValue('test123@example.com');` |  Так  |
+| 1. Footer navigation links are visible |'Places' пропущено в `expect(footer.locator('ul').first().getByRole('link')).toHaveText`| додав 'Places' |  Так  |
+| 2. Footer "Follow us" social links are visible |`/leenkedin/i`| `/linkedin/i` |  Так  |
 
 ---
 
